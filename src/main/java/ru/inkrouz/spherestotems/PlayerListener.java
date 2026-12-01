@@ -1,9 +1,11 @@
 package ru.inkrouz.spherestotems;
 
 import cn.nukkit.Player;
+import cn.nukkit.entity.Entity;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.entity.EntityDamageByEntityEvent;
 import cn.nukkit.event.entity.EntityDamageEvent;
+import cn.nukkit.event.inventory.InventoryTransactionEvent;
 import cn.nukkit.event.player.PlayerItemHeldEvent;
 import cn.nukkit.event.player.PlayerJoinEvent;
 import cn.nukkit.event.player.PlayerQuitEvent;
@@ -28,33 +30,51 @@ public final class PlayerListener {
 
     @EventHandler
     public void onItemHeld(PlayerItemHeldEvent event) {
-        manager.updateHeld(event.getPlayer(), event.getItem());
+        manager.recompute(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onInventoryTransaction(InventoryTransactionEvent event) {
+        Player player = event.getTransaction().getSource();
+        if (player != null) {
+            manager.recompute(player);
+        }
     }
 
     @EventHandler
     public void onDamageByEntity(EntityDamageByEntityEvent event) {
-        // Бонус к урону, если атакующий держит сферу/талисман.
         if (event.getDamager() instanceof Player damager) {
-            float bonus = manager.attackBonus(damager);
-            if (bonus > 0) {
-                event.setDamage(event.getDamage() + bonus);
+            double damage = event.getDamage();
+
+            if (manager.critChance(damager) > 0 && Math.random() < manager.critChance(damager)) {
+                damage *= 2;
+            }
+            damage += manager.attack(damager);
+            event.setDamage(damage);
+
+            double lifesteal = manager.lifesteal(damager);
+            if (lifesteal > 0) {
+                damager.heal((float) (damage * lifesteal));
+            }
+
+            double fire = manager.fireAspect(damager);
+            if (fire > 0 && event.getEntity() instanceof Entity target) {
+                target.setOnFire((int) Math.round(fire));
             }
         }
 
-        // Сопротивление отбросу, если жертва держит сферу/талисман.
         if (event.getEntity() instanceof Player victim) {
-            float kb = manager.kbResistance(victim);
+            double kb = manager.kbResistance(victim);
             if (kb > 0) {
-                event.setKnockBack(event.getKnockBack() * (1 - kb));
+                event.setKnockBack(event.getKnockBack() * (float) (1 - kb));
             }
         }
     }
 
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
-        // Поглощение урона, если жертва держит сферу/талисман.
         if (event.getEntity() instanceof Player victim) {
-            float defense = manager.defense(victim);
+            double defense = manager.defense(victim);
             if (defense > 0) {
                 event.setDamage(event.getDamage() * (1 - defense));
             }

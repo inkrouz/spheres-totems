@@ -1,125 +1,206 @@
-# Характеристики предметов (атрибуты, а не эффекты зелий).
-#   attack          — дополнительный урон, когда предмет в руке
-#   defense         — доля поглощаемого урона (0.0 – 1.0)
-#   health          — бонус к максимальному здоровью
-#   speed           — бонус к скорости передвижения
-#   kb_resistance   — сопротивление отбросу (0.0 – 1.0)
+# Цвет лора характеристик на предметах (по умолчанию §a — зелёный)
+lore-color: "§a"
 
+# Характеристики предметов — это атрибуты, а НЕ эффекты зелий.
+# Бонусы суммируются со всех надетых предметов: рука + оффхенд + броня.
+#
+#   attack         — Сила: доп. урон в ближнем бою
+#   defense        — Броня: доля поглощаемого урона (0..1)
+#   health         — Здоровье: бонус к макс. здоровью
+#   speed          — Скорость: бонус к скорости передвижения
+#   kb_resistance  — Сопр. отбросу (0..1)
+#   crit_chance    — Шанс крита (0..1) — x2 урон
+#   lifesteal      — Вампиризм: доля нанесённого урона в лечение (0..1)
+#   fire_aspect    — Огненный урон: секунды горения цели
+#   regen          — Регенерация: HP в секунду
 items:
-  # ---- Сферы ----
   sphere:iaso1:
     attack: 7
     defense: 0.10
     health: 6
     speed: 0.02
-    kb_resistance: 0.3
+    kb_resistance: 0.30
+    crit_chance: 0.10
+    lifesteal: 0.05
+    fire_aspect: 0
+    regen: 1
   sphere:abanta3:
     attack: 5
     defense: 0.15
     health: 8
-    speed: 0.0
-    kb_resistance: 0.4
+    speed: 0
+    kb_resistance: 0.40
+    crit_chance: 0.05
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 2
   sphere:filona4:
     attack: 6
     defense: 0.08
     health: 4
     speed: 0.04
-    kb_resistance: 0.2
+    kb_resistance: 0.20
+    crit_chance: 0.15
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 0
   sphere:epilona6:
     attack: 8
     defense: 0.05
     health: 2
     speed: 0.03
-    kb_resistance: 0.2
+    kb_resistance: 0.20
+    crit_chance: 0.10
+    lifesteal: 0.10
+    fire_aspect: 0
+    regen: 0
   sphere:afina9:
     attack: 4
     defense: 0.20
     health: 10
-    speed: 0.0
-    kb_resistance: 0.5
+    speed: 0
+    kb_resistance: 0.50
+    crit_chance: 0
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 3
   sphere:dragon11:
     attack: 10
     defense: 0.10
     health: 6
     speed: 0.01
-    kb_resistance: 0.4
+    kb_resistance: 0.40
+    crit_chance: 0.12
+    lifesteal: 0
+    fire_aspect: 3
+    regen: 0
   sphere:apalona13:
     attack: 9
     defense: 0.12
     health: 5
     speed: 0.02
-    kb_resistance: 0.3
+    kb_resistance: 0.30
+    crit_chance: 0.08
+    lifesteal: 0.08
+    fire_aspect: 0
+    regen: 1
   sphere:fantom15:
     attack: 3
     defense: 0.25
     health: 12
-    speed: 0.0
-    kb_resistance: 0.6
+    speed: 0
+    kb_resistance: 0.60
+    crit_chance: 0
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 4
   sphere:astr18:
     attack: 12
     defense: 0.08
     health: 4
     speed: 0.02
-    kb_resistance: 0.3
+    kb_resistance: 0.30
+    crit_chance: 0.20
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 0
   sphere:erida:
     attack: 5
     defense: 0.10
     health: 6
     speed: 0.03
-    kb_resistance: 0.3
+    kb_resistance: 0.30
+    crit_chance: 0.10
+    lifesteal: 0.05
+    fire_aspect: 0
+    regen: 1
   sphere:chaosa:
     attack: 11
     defense: 0.06
     health: 3
     speed: 0.04
-    kb_resistance: 0.2
-
-  # ---- Талисманы ----
+    kb_resistance: 0.20
+    crit_chance: 0.15
+    lifesteal: 0.10
+    fire_aspect: 2
+    regen: 0
   talisman:totem_1:
     attack: 0
     defense: 0.05
     health: 6
     speed: 0.01
-    kb_resistance: 0.2
+    kb_resistance: 0.20
+    crit_chance: 0
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 2
   talisman:totem_2:
     attack: 3
-    defense: 0.0
+    defense: 0
     health: 0
     speed: 0.03
-    kb_resistance: 0.0
+    kb_resistance: 0
+    crit_chance: 0.10
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 0
   talisman:totem_3:
     attack: 0
     defense: 0.15
     health: 4
-    speed: 0.0
-    kb_resistance: 0.3
+    speed: 0
+    kb_resistance: 0.30
+    crit_chance: 0
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 1
   talisman:totem_4:
     attack: 5
     defense: 0.05
     health: 0
-    speed: 0.0
-    kb_resistance: 0.2
+    speed: 0
+    kb_resistance: 0.20
+    crit_chance: 0.08
+    lifesteal: 0.05
+    fire_aspect: 0
+    regen: 0
   talisman:totem_5:
     attack: 0
     defense: 0.08
     health: 10
-    speed: 0.0
-    kb_resistance: 0.4
+    speed: 0
+    kb_resistance: 0.40
+    crit_chance: 0
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 3
   talisman:totem_6:
     attack: 2
-    defense: 0.0
+    defense: 0
     health: 0
     speed: 0.05
-    kb_resistance: 0.0
+    kb_resistance: 0
+    crit_chance: 0.12
+    lifesteal: 0.10
+    fire_aspect: 0
+    regen: 0
   talisman:totem_7:
     attack: 0
     defense: 0.20
     health: 8
-    speed: 0.0
-    kb_resistance: 0.5
+    speed: 0
+    kb_resistance: 0.50
+    crit_chance: 0
+    lifesteal: 0
+    fire_aspect: 0
+    regen: 2
   talisman:totem_8:
     attack: 7
-    defense: 0.0
+    defense: 0
     health: 4
     speed: 0.01
-    kb_resistance: 0.3
+    kb_resistance: 0.30
+    crit_chance: 0.10
+    lifesteal: 0.05
+    fire_aspect: 2
+    regen: 0

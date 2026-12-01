@@ -1,5 +1,7 @@
 package ru.inkrouz.spherestotems;
 
+import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.plugin.PluginBase;
 import cn.nukkit.registry.Registries;
 
@@ -43,18 +45,26 @@ public final class Main extends PluginBase {
     public void onEnable() {
         saveDefaultConfig();
 
+        Object color = getConfig().get("lore-color", "§a");
+        if (color != null) {
+            BaseSphereItem.LORE_COLOR = color.toString();
+        }
+
         this.statsRegistry = new StatsRegistry(getConfig().getSection("items").getAll());
         this.attributeManager = new AttributeManager(statsRegistry);
-
         getServer().getEventBus().subscribe(new PlayerListener(attributeManager));
 
-        getLogger().info("SpheresTotems включён — характеристики сфер и талисманов активны.");
+        getServer().getScheduler().scheduleRepeatingTask(this, () -> attributeManager.regenTick(), 20);
+
+        getLogger().info("SpheresTotems включён");
     }
 
     @Override
     public void onDisable() {
         if (attributeManager != null) {
-            attributeManager.revertAll();
+            for (Player player : Server.getInstance().getOnlinePlayers().values()) {
+                attributeManager.onQuit(player);
+            }
         }
     }
 }

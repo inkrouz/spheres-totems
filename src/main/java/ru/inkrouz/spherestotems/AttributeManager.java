@@ -1,110 +1,137 @@
 package ru.inkrouz.spherestotems;
 
 import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.entity.data.attribute.EntityMovementSpeedModifier;
 import cn.nukkit.item.Item;
-import cn.nukkit.Server;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Применяет характеристики предмета, пока он находится в руке игрока.
- * При смене/выбросе предмета — откатывает к базовым значениям.
- */
 public final class AttributeManager {
 
     private static final String SPEED_MODIFIER_ID = "spheres_totems:speed";
+    private static final double MAX_DEFENSE = 0.8;
 
     private final StatsRegistry registry;
     private final Map<UUID, Integer> baselineHealth = new HashMap<>();
-    private final Map<UUID, String> appliedItem = new HashMap<>();
+    private final Map<UUID, Float> baselineSpeed = new HashMap<>();
 
     public AttributeManager(StatsRegistry registry) {
         this.registry = registry;
     }
 
     public void onJoin(Player player) {
-        baselineHealth.put(player.getUniqueId(), player.getMaxHealth());
+        UUID id = player.getUniqueId();
+        baselineHealth.put(id, player.getMaxHealth());
+        baselineSpeed.put(id, player.getMovementSpeed());
+        recompute(player);
     }
 
     public void onQuit(Player player) {
         UUID id = player.getUniqueId();
         revert(player);
         baselineHealth.remove(id);
-        appliedItem.remove(id);
+        baselineSpeed.remove(id);
     }
 
-    public void updateHeld(Player player, Item held) {
-        String itemId = held == null ? "" : held.getNamespaceId();
-        String current = appliedItem.get(player.getUniqueId());
-        if (itemId.equals(current)) {
-            return;
+    private List<Item> equippedItems(Player player) {
+        List<Item> items = new ArrayList<>();
+        items.add(player.getInventory().getItemInHand());
+        items.add(player.getOffhandInventory().getItem(0));
+        for (Item armor : player.getInventory().getArmorContents()) {
+            if (armor != null && !armor.isNull()) {
+                items.add(armor);
+            }
         }
+        return items;
+    }
 
-        revert(player);
-        appliedItem.put(player.getUniqueId(), itemId);
-
-        ItemStats stats = registry.get(itemId);
-        if (stats == null) {
-            return;
+    /** Суммарные характеристики со всех надетых предметов (рука + оффхенд + броня). */
+    public ItemStats aggregate(Player player) {
+        double attack = 0, defense = 0, health = 0, speed = 0, kb = 0;
+        double crit = 0, lifesteal = 0, fire = 0, regen = 0;
+        for (Item item : equippedItems(player)) {
+            ItemStats s = registry.get(item.getNamespaceId());
+            if (s == null) {
+                continue;
+            }
+            attack += s.attack();
+            defense += s.defense();
+            health += s.health();
+            speed += s.speed();
+            kb += s.kbResistance();
+            crit += s.critChance();
+            lifesteal += s.lifesteal();
+            fire += s.fireAspect();
+            regen += s.regen();
         }
+        return new ItemStats(attack, Math.min(defense, MAX_DEFENSE), health, speed, kb, crit, lifesteal, fire, regen);
+    }
 
-        if (stats.health() != 0) {
-            int base = baselineHealth.getOrDefault(player.getUniqueId(), player.getMaxHealth());
-            player.setMaxHealth(base + (int) Math.round(stats.health()));
-        }
+    /** Пересчитывает постоянные атрибуты (здоровье/скорость) по текущей экипировке. */
+    public void recompute(Player player) {
+        ItemStats stats = aggregate(player);
+        UUID id = player.getUniqueId();
 
+        int baseHealth = baselineHealth.getOrDefault(id, player.getMaxHealth());
+        player.setMaxHealth(baseHealth + (int) Math.round(stats.health()));
+
+        float baseSpeed = baselineSpeed.getOrDefault(id, player.getMovementSpeed());
+        player.removeMovementSpeedModifier(SPEED_MODIFIER_ID);
         if (stats.speed() != 0) {
             player.addMovementSpeedModifier(new EntityMovementSpeedModifier(
-                    SPEED_MODIFIER_ID,
-                    (float) stats.speed(),
-                    EntityMovementSpeedModifier.Operation.ADD
-            ));
+                    SPEED_MODIFIER_ID, (float) stats.speed(), EntityMovementSpeedModifier.Operation.ADD));
         }
     }
 
     public void revert(Player player) {
         UUID id = player.getUniqueId();
-        String itemId = appliedItem.remove(id);
-        if (itemId == null) {
-            return;
-        }
-
-        ItemStats stats = registry.get(itemId);
-        if (stats == null) {
-            return;
-        }
-
-        if (stats.health() != 0) {
-            int base = baselineHealth.getOrDefault(id, player.getMaxHealth());
-            player.setMaxHealth(base);
-        }
-
-        if (stats.speed() != 0) {
-            player.removeMovementSpeedModifier(SPEED_MODIFIER_ID);
-        }
+        int baseHealth = baselineHealth.getOrDefault(id, player.getMaxHealth());
+        player.setMaxHealth(baseHealth);
+        player.removeMovementSpeedModifier(SPEED_MODIFIER_ID);
     }
 
-    public void revertAll() {
+    // ---- живые характеристики для событий урона ----
+
+    public double attack(Player player) {
+        return aggregate(player).attack();
+    }
+
+    public double defense(Player player) {
+        return aggregate(player).defense();
+    }
+
+    public double kbResistance(Player player) {
+        return aggregate(player).kbResistance();
+    }
+
+    public double critChance(Player player) {
+        return aggregate(player).critChance();
+    }
+
+    public double lifesteal(Player player) {
+        return aggregate(player).lifesteal();
+    }
+
+    public double fireAspect(Player player) {
+        return aggregate(player).fireAspect();
+    }
+
+    public double regen(Player player) {
+        return aggregate(player).regen();
+    }
+
+    /** Тик регенерации (вызывается планировщиком раз в секунду). */
+    public void regenTick() {
         for (Player player : Server.getInstance().getOnlinePlayers().values()) {
-            revert(player);
+            double r = regen(player);
+            if (r > 0 && player.getHealth() < player.getMaxHealth()) {
+                player.heal((float) r);
+            }
         }
-    }
-
-    public float attackBonus(Player player) {
-        ItemStats stats = registry.get(player.getInventory().getItemInHand().getNamespaceId());
-        return stats == null ? 0f : (float) stats.attack();
-    }
-
-    public float defense(Player player) {
-        ItemStats stats = registry.get(player.getInventory().getItemInHand().getNamespaceId());
-        return stats == null ? 0f : (float) stats.defense();
-    }
-
-    public float kbResistance(Player player) {
-        ItemStats stats = registry.get(player.getInventory().getItemInHand().getNamespaceId());
-        return stats == null ? 0f : (float) stats.kbResistance();
     }
 }
