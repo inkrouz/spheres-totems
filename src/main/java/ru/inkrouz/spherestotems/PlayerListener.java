@@ -50,7 +50,7 @@ public final class PlayerListener {
                 damage *= 2;
             }
             damage += manager.attack(damager);
-            event.setDamage(damage);
+            event.setDamage((float) damage);
 
             double lifesteal = manager.lifesteal(damager);
             if (lifesteal > 0) {
@@ -76,7 +76,7 @@ public final class PlayerListener {
         if (event.getEntity() instanceof Player victim) {
             double defense = manager.defense(victim);
             if (defense > 0) {
-                event.setDamage(event.getDamage() * (1 - defense));
+                event.setDamage((float) (event.getDamage() * (1 - defense)));
             }
         }
     }
