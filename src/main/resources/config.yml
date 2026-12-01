@@ -1,0 +1,125 @@
+# Характеристики предметов (атрибуты, а не эффекты зелий).
+#   attack          — дополнительный урон, когда предмет в руке
+#   defense         — доля поглощаемого урона (0.0 – 1.0)
+#   health          — бонус к максимальному здоровью
+#   speed           — бонус к скорости передвижения
+#   kb_resistance   — сопротивление отбросу (0.0 – 1.0)
+
+items:
+  # ---- Сферы ----
+  sphere:iaso1:
+    attack: 7
+    defense: 0.10
+    health: 6
+    speed: 0.02
+    kb_resistance: 0.3
+  sphere:abanta3:
+    attack: 5
+    defense: 0.15
+    health: 8
+    speed: 0.0
+    kb_resistance: 0.4
+  sphere:filona4:
+    attack: 6
+    defense: 0.08
+    health: 4
+    speed: 0.04
+    kb_resistance: 0.2
+  sphere:epilona6:
+    attack: 8
+    defense: 0.05
+    health: 2
+    speed: 0.03
+    kb_resistance: 0.2
+  sphere:afina9:
+    attack: 4
+    defense: 0.20
+    health: 10
+    speed: 0.0
+    kb_resistance: 0.5
+  sphere:dragon11:
+    attack: 10
+    defense: 0.10
+    health: 6
+    speed: 0.01
+    kb_resistance: 0.4
+  sphere:apalona13:
+    attack: 9
+    defense: 0.12
+    health: 5
+    speed: 0.02
+    kb_resistance: 0.3
+  sphere:fantom15:
+    attack: 3
+    defense: 0.25
+    health: 12
+    speed: 0.0
+    kb_resistance: 0.6
+  sphere:astr18:
+    attack: 12
+    defense: 0.08
+    health: 4
+    speed: 0.02
+    kb_resistance: 0.3
+  sphere:erida:
+    attack: 5
+    defense: 0.10
+    health: 6
+    speed: 0.03
+    kb_resistance: 0.3
+  sphere:chaosa:
+    attack: 11
+    defense: 0.06
+    health: 3
+    speed: 0.04
+    kb_resistance: 0.2
+
+  # ---- Талисманы ----
+  talisman:totem_1:
+    attack: 0
+    defense: 0.05
+    health: 6
+    speed: 0.01
+    kb_resistance: 0.2
+  talisman:totem_2:
+    attack: 3
+    defense: 0.0
+    health: 0
+    speed: 0.03
+    kb_resistance: 0.0
+  talisman:totem_3:
+    attack: 0
+    defense: 0.15
+    health: 4
+    speed: 0.0
+    kb_resistance: 0.3
+  talisman:totem_4:
+    attack: 5
+    defense: 0.05
+    health: 0
+    speed: 0.0
+    kb_resistance: 0.2
+  talisman:totem_5:
+    attack: 0
+    defense: 0.08
+    health: 10
+    speed: 0.0
+    kb_resistance: 0.4
+  talisman:totem_6:
+    attack: 2
+    defense: 0.0
+    health: 0
+    speed: 0.05
+    kb_resistance: 0.0
+  talisman:totem_7:
+    attack: 0
+    defense: 0.20
+    health: 8
+    speed: 0.0
+    kb_resistance: 0.5
+  talisman:totem_8:
+    attack: 7
+    defense: 0.0
+    health: 4
+    speed: 0.01
+    kb_resistance: 0.3

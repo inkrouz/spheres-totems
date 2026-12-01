@@ -1,0 +1,7 @@
+name: SpheresTotems
+main: ru.inkrouz.spherestotems.Main
+version: 1.0.0
+api: ["1.0.0"]
+author: inkrouz
+description: Характеристики для сфер и талисманов (ANARCY RP) — атрибуты, а не эффекты
+website: https://github.com/inkrouz/spheres-totems
