@@ -6,12 +6,14 @@ import java.util.Map;
 
 /**
  * Загружает характеристики предметов из config.yml.
+ * Если предмет отсутствует в конфиге — берутся дефолтные из {@link SpheresItems}.
  */
 public final class StatsRegistry {
 
     private final Map<String, ItemStats> stats = new HashMap<>();
 
     public StatsRegistry(Map<String, Object> raw) {
+        stats.putAll(SpheresItems.defaults());
         for (Map.Entry<String, Object> entry : raw.entrySet()) {
             Object value = entry.getValue();
             if (!(value instanceof Map<?, ?> attrs)) {
